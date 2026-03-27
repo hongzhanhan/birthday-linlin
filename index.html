@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>送给霖霖的浪漫告白</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "HanziPen SC", "STKaiti", "KaiTi", "YouYuan", "PingFang SC", "Microsoft YaHei", cursive, sans-serif;
+      background: #120814;
+      color: #fff;
+    }
+
+    body {
+      position: relative;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 120, 170, 0.22), transparent 30%),
+        radial-gradient(circle at 80% 15%, rgba(255, 220, 140, 0.18), transparent 26%),
+        radial-gradient(circle at 50% 80%, rgba(255, 110, 180, 0.16), transparent 30%),
+        linear-gradient(180deg, #1a0d1f 0%, #120814 45%, #0b0610 100%);
+    }
+
+    #stars, #fireworks, #hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    #stars { overflow: hidden; }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.9);
+      animation: twinkle linear infinite;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -40px;
+      color: rgba(255, 156, 200, 0.85);
+      filter: drop-shadow(0 0 10px rgba(255, 120, 170, 0.35));
+      animation: floatHeart linear forwards;
+      font-size: 18px;
+      user-select: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(20px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+    }
+
+    .card {
+      position: relative;
+      width: min(100%, 620px);
+      min-height: min(86vh, 760px);
+      border-radius: 30px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.14);
+      backdrop-filter: blur(10px);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      background: linear-gradient(120deg, transparent 35%, rgba(255,255,255,0.18) 50%, transparent 65%);
+      transform: translateX(-120%) rotate(10deg);
+      animation: sweep 7s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .slides {
+      position: relative;
+      width: 100%;
+      height: min(86vh, 760px);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 34px 24px 98px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      font-size: 13px;
+      letter-spacing: 1px;
+      color: #ffd7e6;
+      box-shadow: 0 0 20px rgba(255, 120, 170, 0.12);
+      margin-bottom: 16px;
+    }
+
+    .main-title {
+      font-size: clamp(32px, 10vw, 64px);
+      margin: 0;
+      line-height: 1.18;
+      letter-spacing: 1px;
+      color: #fff4f8;
+      text-shadow: 0 0 18px rgba(255,180,210,0.25);
+      animation: glow 2.8s ease-in-out infinite;
+    }
+
+    .sub-title {
+      margin-top: 14px;
+      font-size: clamp(16px, 4.8vw, 24px);
+      color: rgba(255,255,255,0.82);
+      line-height: 1.8;
+      max-width: 460px;
+    }
+
+    .hero-heart {
+      font-size: 70px;
+      margin-bottom: 14px;
+      filter: drop-shadow(0 0 18px rgba(255, 120, 170, 0.35));
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    .type-area {
+      width: min(100%, 460px);
+      min-height: 200px;
+      padding: 22px 18px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+
+    .type-line {
+      min-height: 34px;
+      margin: 12px 0;
+      font-size: clamp(17px, 4.4vw, 22px);
+      color: #fff7fa;
+      line-height: 1.8;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .type-line.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .big-words {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .big-words span {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(14px) scale(0.95);
+      animation: riseIn 0.8s ease forwards;
+      font-size: clamp(28px, 9vw, 56px);
+      font-weight: 800;
+      color: #fff4fa;
+      text-shadow: 0 0 16px rgba(255,160,200,0.24);
+    }
+
+    .big-words span:nth-child(2) { animation-delay: 0.35s; }
+    .big-words span:nth-child(3) { animation-delay: 0.7s; }
+
+    .story-box {
+      width: min(100%, 500px);
+      padding: 22px 20px;
+      border-radius: 26px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.1);
+      text-align: left;
+    }
+
+    .story-box p {
+      margin: 10px 0;
+      font-size: clamp(16px, 4.3vw, 21px);
+      line-height: 1.9;
+      color: rgba(255,255,255,0.9);
+    }
+
+    .highlight {
+      color: #ffd36f;
+      font-weight: 700;
+    }
+
+    .final-name {
+      margin-top: 14px;
+      font-size: clamp(20px, 5vw, 30px);
+      color: #ffd8e8;
+      letter-spacing: 1px;
+    }
+
+    .controls {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      display: flex;
+      gap: 10px;
+      z-index: 3;
+    }
+
+    button {
+      flex: 1;
+      min-height: 52px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff6da4, #ffb36d);
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      box-shadow: 0 10px 24px rgba(255, 109, 164, 0.26);
+      position: relative;
+      overflow: hidden;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    button::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -140%;
+      width: 52%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+      transform: skewX(-22deg);
+      animation: buttonSweep 3s linear infinite;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .ghost {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      box-shadow: none;
+    }
+
+    .music-tip {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 3;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      color: #ffe4ee;
+      font-size: 12px;
+      backdrop-filter: blur(6px);
+    }
+
+    .tap-love {
+      position: absolute;
+      font-size: 24px;
+      pointer-events: none;
+      z-index: 5;
+      animation: popLove 1s ease-out forwards;
+      filter: drop-shadow(0 0 8px rgba(255, 120, 170, 0.3));
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.22; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    @keyframes floatHeart {
+      from { transform: translateY(0) translateX(0) scale(0.9); opacity: 0; }
+      15% { opacity: 0.85; }
+      to { transform: translateY(-115vh) translateX(var(--shift)) scale(1.2); opacity: 0; }
+    }
+
+    @keyframes pulse {
+      0%,100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    @keyframes glow {
+      0%,100% { text-shadow: 0 0 8px rgba(255,170,210,0.12); }
+      50% { text-shadow: 0 0 24px rgba(255,180,220,0.35), 0 0 36px rgba(255,140,190,0.22); }
+    }
+
+    @keyframes riseIn {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes buttonSweep {
+      from { left: -140%; }
+      to { left: 160%; }
+    }
+
+    @keyframes popLove {
+      0% { opacity: 0; transform: translate(-50%, 0) scale(0.4); }
+      20% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -75px) scale(1.18); }
+    }
+
+    @keyframes sweep {
+      0%, 70%, 100% { transform: translateX(-120%) rotate(10deg); }
+      85% { transform: translateX(120%) rotate(10deg); }
+    }
+
+    @media (max-width: 520px) {
+      .card, .slides { min-height: 100%; height: 100%; border-radius: 26px; }
+      .slide { padding: 30px 18px 94px; }
+      .controls { flex-direction: column; }
+      .hero-heart { font-size: 58px; }
+      .type-area { min-height: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <audio id="bgMusic" src="M500002cI2Zl4BYhpi.mp3" preload="auto" loop playsinline webkit-playsinline></audio>
+  <div id="stars"></div>
+  <canvas id="fireworks"></canvas>
+  <div id="hearts"></div>
+
+  <div class="container" id="container">
+    <div class="card">
+      <div class="music-tip" id="musicTip">点开悄悄话后，会自动翻页</div>
+      <div class="slides">
+        <section class="slide active" data-step="0">
+          <div class="badge">💌 送给最爱的霖霖</div>
+          <div class="hero-heart">💖</div>
+          <h1 class="main-title">霖霖，生日快乐</h1>
+          <div class="sub-title">今晚，只想对你说：小呆妹妹，生日快乐，谢谢你一直都在。</div>
+        </section>
+
+        <section class="slide" data-step="1">
+          <div class="badge">✨ 只想对你说</div>
+          <div class="type-area">
+            <div class="type-line" id="line1"></div>
+            <div class="type-line" id="line2"></div>
+            <div class="type-line" id="line3"></div>
+            <div class="type-line" id="line4"></div>
+          </div>
+        </section>
+
+        <section class="slide" data-step="2">
+          <div class="badge">🌙 今晚，最想留给你的一句话</div>
+          <div class="big-words">
+            <span>因为有你</span>
+            <span>岁月便多了温柔的回响</span>
+            <span>而你，也始终是我最想珍惜的答案</span>
+          </div>
+        </section>
+
+        <section class="slide" data-step="3">
+          <div class="badge">🎆 还有一些想轻轻告诉你的话</div>
+          <div class="story-box">
+            <p>八年的相恋，像一条安静流淌的河，有过月光落在水面上的温柔，也有过风起时轻轻摇晃的离合。</p>
+            <p>可兜兜转转以后，我们还是把<span class="highlight">真心相待</span>留给了彼此，也把那些不舍与牵挂，慢慢写成了今天在一起的模样。</p>
+            <p>所以我格外感恩，感恩走到今天你还在，感恩岁月最终没有把我们冲散。往后的路，我也想继续和你一起等岁月慢慢开出花</p>
+          </div>
+        </section>
+
+        <section class="slide" data-step="4">
+          <div class="badge">🎁 写在最后</div>
+          <div class="hero-heart">💕</div>
+          <h1 class="main-title">愿霖霖岁岁欢喜，年年安然</h1>
+          <div class="sub-title">愿你生日快乐，愿你被温柔轻轻托住，愿我们怀着感恩与珍惜，把往后的每一个明天，都慢慢走成风景。</div>
+          <div class="final-name">—— 感恩你来到我的世界，也期待往后一直有你，岁岁年年。</div>
+        </section>
+      </div>
+
+      <div class="controls">
+        <button class="ghost" id="prevBtn" type="button">上一页</button>
+        <button id="nextBtn" type="button">点开只属于你的悄悄话</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const nextBtn = document.getElementById('nextBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const bgMusic = document.getElementById('bgMusic');
+    const musicTip = document.getElementById('musicTip');
+    let current = 0;
+    let lineTimers = [];
+    let autoTimer = null;
+    let autoStarted = false;
+    const AUTO_INTERVAL = 7500;
+
+    async function tryPlayMusic() {
+      try {
+        await bgMusic.play();
+        musicTip.textContent = '背景音乐播放中';
+      } catch (e) {
+        musicTip.textContent = '点“点开只属于你的悄悄话”可播放，页面也会自动翻页';
+      }
+    }
+
+    window.addEventListener('load', tryPlayMusic);
+    document.addEventListener('DOMContentLoaded', tryPlayMusic);
+
+    function scheduleAutoPlay() {
+      if (!autoStarted) return;
+      if (autoTimer) clearTimeout(autoTimer);
+      autoTimer = setTimeout(() => {
+        if (current === slides.length - 1) {
+          showSlide(0);
+        } else {
+          showSlide(current + 1);
+        }
+      }, AUTO_INTERVAL);
+    }
+
+    function showSlide(index) {
+      current = Math.max(0, Math.min(index, slides.length - 1));
+      slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
+      prevBtn.style.opacity = current === 0 ? '0.55' : '1';
+      nextBtn.textContent = current === slides.length - 1 ? '再听一遍只属于你的悄悄话' : '点开只属于你的悄悄话';
+
+      if (current === 1) startTyping();
+      if (current === 2 || current === 3 || current === 4) launchFireworks(current === 4 ? 10 : 5);
+      scheduleAutoPlay();
+    }
+
+    function typeLine(el, text, delay) {
+      lineTimers.push(setTimeout(() => {
+        el.textContent = '';
+        el.classList.add('show');
+        let i = 0;
+        const t = setInterval(() => {
+          el.textContent += text[i] || '';
+          i++;
+          if (i > text.length) clearInterval(t);
+        }, 70);
+      }, delay));
+    }
+
+    function startTyping() {
+      lineTimers.forEach(clearTimeout);
+      lineTimers = [];
+      const lines = [
+        ['line1', '霖霖，生日快乐。谢谢你把这八年的光阴，轻轻放进了我的生命里。'],
+        ['line2', '这八年里，有过明亮的时刻，也有过需要慢慢走过的日子。'],
+        ['line3', '一路上并不总是晴天，可我们还是把最真的心意，留给了彼此。'],
+        ['line4', '想到兜兜转转以后，你依然在我身边，我心里剩下的，更多是温柔的感恩。']
+      ];
+      lines.forEach(([id]) => {
+        const el = document.getElementById(id);
+        el.textContent = '';
+        el.classList.remove('show');
+      });
+      lines.forEach(([id, text], idx) => typeLine(document.getElementById(id), text, idx * 900));
+    }
+
+    nextBtn.addEventListener('click', async () => {
+      tryPlayMusic();
+      autoStarted = true;
+      if (current === slides.length - 1) {
+        showSlide(0);
+      } else {
+        showSlide(current + 1);
+      }
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (current > 0) showSlide(current - 1);
+    });
+
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    document.getElementById('container').addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+
+    document.getElementById('container').addEventListener('touchend', (e) => {
+      if (!autoStarted) return;
+      touchEndX = e.changedTouches[0].clientX;
+      const diff = touchEndX - touchStartX;
+      if (Math.abs(diff) < 40) return;
+      if (diff < 0) {
+        if (current === slides.length - 1) {
+          showSlide(0);
+        } else {
+          showSlide(current + 1);
+        }
+      } else if (current > 0) {
+        showSlide(current - 1);
+      }
+    }, { passive: true });
+
+    document.getElementById('container').addEventListener('click', (e) => {
+      if (e.target.tagName === 'BUTTON') return;
+      popLove(e.clientX, e.clientY);
+    });
+
+    function popLove(x, y) {
+      const icons = ['💖','💕','💗','✨','🌸'];
+      const el = document.createElement('div');
+      el.className = 'tap-love';
+      el.textContent = icons[Math.floor(Math.random() * icons.length)];
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1000);
+    }
+
+    function createStars() {
+      const box = document.getElementById('stars');
+      for (let i = 0; i < 42; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        const size = Math.random() * 3 + 1;
+        s.style.width = size + 'px';
+        s.style.height = size + 'px';
+        s.style.left = Math.random() * 100 + 'vw';
+        s.style.top = Math.random() * 100 + 'vh';
+        s.style.animationDuration = (1.8 + Math.random() * 3.2) + 's';
+        s.style.animationDelay = (Math.random() * 2) + 's';
+        box.appendChild(s);
+      }
+    }
+
+    function createHeart() {
+      const holder = document.getElementById('hearts');
+      const h = document.createElement('div');
+      h.className = 'floating-heart';
+      h.textContent = ['💖','💕','🌸','✨'][Math.floor(Math.random() * 4)];
+      h.style.left = Math.random() * 100 + 'vw';
+      h.style.setProperty('--shift', (Math.random() * 80 - 40) + 'px');
+      h.style.animationDuration = (7 + Math.random() * 6) + 's';
+      h.style.fontSize = (16 + Math.random() * 16) + 'px';
+      holder.appendChild(h);
+      setTimeout(() => h.remove(), 14000);
+    }
+
+    createStars();
+    for (let i = 0; i < 10; i++) setTimeout(createHeart, i * 280);
+    setInterval(createHeart, 900);
+
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    function randomColor() {
+      const colors = ['#ff5f98', '#ffd76a', '#ffbdd5', '#fff1ac', '#ffffff'];
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    function explode(x, y, count = 26) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count;
+        const speed = 1.4 + Math.random() * 2.8;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          life: 38 + Math.random() * 18,
+          size: 2 + Math.random() * 3,
+          color: randomColor()
+        });
+      }
+    }
+
+    function launchFireworks(times = 5) {
+      for (let i = 0; i < times; i++) {
+        setTimeout(() => {
+          explode(
+            canvas.width * (0.18 + Math.random() * 0.64),
+            canvas.height * (0.14 + Math.random() * 0.36),
+            22 + Math.floor(Math.random() * 16)
+          );
+        }, i * 220);
+      }
+    }
+
+    function ambientFireworks() {
+      explode(
+        canvas.width * (0.12 + Math.random() * 0.76),
+        canvas.height * (0.10 + Math.random() * 0.40),
+        18 + Math.floor(Math.random() * 10)
+      );
+    }
+
+    function animateFireworks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.02;
+        p.alpha -= 0.018;
+        p.life -= 1;
+        ctx.globalAlpha = Math.max(p.alpha, 0);
+        ctx.beginPath();
+        ctx.fillStyle = p.color;
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      particles = particles.filter(p => p.alpha > 0 && p.life > 0);
+      requestAnimationFrame(animateFireworks);
+    }
+    animateFireworks();
+
+    showSlide(0);
+    setTimeout(() => launchFireworks(6), 800);
+    setInterval(() => ambientFireworks(), 2400);
+    setInterval(() => {
+      if (current >= 2) launchFireworks(2);
+    }, 5200);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (autoTimer) clearTimeout(autoTimer);
+      } else if (autoStarted) {
+        scheduleAutoPlay();
+        tryPlayMusic();
+      }
+    });
+  </script>
+</body>
+</html>
